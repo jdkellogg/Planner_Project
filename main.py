@@ -8,15 +8,17 @@ root = tk.Tk()
 root.title("Personal Plannner")
 root.geometry("1000x650")
 
-root.configure(bg="hot pink")
+root.configure(bg="deep pink")
 
 # -------------
 # COLORS
 # -------------
 
-background_color = "hot pink"
-sidebar_color = "#E8E0F0"
-
+background_color = "deep pink"
+sidebar_color = "light pink"
+text_color = "black"
+accent_color = "deep purple"
+white = "white"
 
 # -----
 # SIDEBAR
@@ -27,6 +29,23 @@ sidebar = tk.Frame(
     bg=sidebar_color,
     width=200
 )
+
+sidebar.grid(
+    row=0,
+    column=0,
+    sticky="ns"
+)
+sidebar.grid_propagate(False)
+
+logo = tk.Label(
+    sidebar,
+    text="Daily Planner",
+    font=("Helvetica", 16),
+    bg=sidebar_color,
+    fg=text_color
+)
+
+logo.pack(pady=30)
 
 # -------
 # MAIN CONTENT
@@ -48,6 +67,13 @@ main_frame.grid(
 root.grid_columnconfigure(1, weight=1)
 root.grid_rowconfigure(0, weight=1)
 
+# -------
+# HEADER
+# -------
+
+header_frame = tk.Frame(
+    
+)
 
 # -------------------
 # RUN APPLICATION

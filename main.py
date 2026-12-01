@@ -2,81 +2,73 @@ import tkinter as tk
 from tkinter import ttk
 from datetime import date
 
+
+
+# -----------
 # MAIN WINDOW
-
+# -----------
 root = tk.Tk()
-root.title("Personal Plannner")
 root.geometry("1000x650")
+root.configure(bg="ivory2")
 
-root.configure(bg="deep pink")
-
-# -------------
-# COLORS
-# -------------
-
-background_color = "deep pink"
-sidebar_color = "light pink"
-text_color = "black"
-accent_color = "deep purple"
-white = "white"
-
-# -----
-# SIDEBAR
-# -----
-
-sidebar = tk.Frame(
+# -----------
+# HEADER
+# -----------
+header = tk.Frame(
     root,
-    bg=sidebar_color,
-    width=200
+    bg="mediumpurple1",
+    width=900,
+    height=80
 )
+header.grid_propagate(False)  # Prevents the frame from resizing to fit its contents
+header.pack(side="top", fill="x") # Header frame is placed at the top of the window and fills the width
+# TITLE
+title = tk.Label(
+    header,
+    text = "p e r s o n a l      p l a n n e r",
+    bg = "mediumpurple1",
+    fg = "gray1",
+    font = "newspaper 30 bold"
+)
+title.pack(pady=10, fill="x")  # Adds padding above and below the title
+# SUBTITLE
+subtitle = tk.Label(
+    header,
+    text = "a little space to organize your life",
+    bg = "mediumpurple1",
+    fg = "gray1",
+    font = "newspaper 15 italic"
+)
+subtitle.pack(side="bottom")  # Adds padding above and below the subtitle
 
-sidebar.grid(
-    row=0,
-    column=0,
-    sticky="ns"
+# -----------
+# BODY
+# -----------
+body = tk.Frame(
+    root,
+    bg="ivory2",
+    width=900,
+    height=570
+)
+body.grid_propagate(False)  # Prevents the frame from resizing to fit its contents
+body.pack(side="bottom", fill="both", expand=True)  # Body frame is placed at the bottom of the window and fills the remaining space
+# SIDEBAR
+sidebar = tk.Frame(
+    body,
+    bg="black",
+    width=150,
+    height=570
 )
 sidebar.grid_propagate(False)
-
-logo = tk.Label(
-    sidebar,
-    text="Daily Planner",
-    font=("Helvetica", 16),
-    bg=sidebar_color,
-    fg=text_color
+sidebar.pack(side="left", fill="both", expand=True)
+# MAIN
+main = tk.Frame(
+    body,
+    bg="deep pink",
+    width=700,
+    height=570
 )
-
-logo.pack(pady=30)
-
-# -------
-# MAIN CONTENT
-# -------
-
-main_frame = tk.Frame(
-    root,
-    bg=background_color
-)
-
-main_frame.grid(
-    row=0,
-    column=1,
-    sticky="nsew",
-    padx=30,
-    pady=25
-)
-
-root.grid_columnconfigure(1, weight=1)
-root.grid_rowconfigure(0, weight=1)
-
-# -------
-# HEADER
-# -------
-
-header_frame = tk.Frame(
-    
-)
-
-# -------------------
-# RUN APPLICATION
-# -------------------
+main.grid_propagate(False)
+main.pack(side="right", fill="both", expand=True)
 
 root.mainloop()

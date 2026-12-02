@@ -1,5 +1,4 @@
 import tkinter as tk
-from tkinter import ttk
 from datetime import date
 from datetime import time
 
@@ -148,6 +147,14 @@ schedule_frame = tk.Frame(
 )
 schedule_frame.pack_propagate(False)
 schedule_frame.pack(pady=5)
+schedule_title = tk.Label(
+    schedule_frame,
+    text = "S C H E D U L E",
+    bg = accent1_color,
+    fg = "gray1",
+    font = "newspaper 20 bold"
+)
+schedule_title.pack(pady=10)
 
 # -----------
 # ADD ACTIVITY WINDOW
@@ -187,4 +194,8 @@ add_activity_button = tk.Button(
     command = add_activity_window
 )
 add_activity_button.pack(side = "top", anchor="e", pady=5)
+
+
+
+
 root.mainloop()

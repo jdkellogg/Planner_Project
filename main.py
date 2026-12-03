@@ -1,8 +1,6 @@
 import tkinter as tk
 from datetime import date
-from datetime import time
-
-
+from datetime import datetime
 # ------------
 # COLOR VARIABLES
 # ------------
@@ -10,14 +8,17 @@ background_color = "old lace"
 main_color = "purple"
 accent1_color = "mediumpurple2"
 accent2_color = "mediumpurple3"
-
+# -----------
+# OTHER VARIABLES
+# -----------
+current_date = date.today()
+current_time = datetime.now()
 # -----------
 # ROOT WINDOW
 # -----------
 root = tk.Tk()
 root.geometry("1000x650")
 root.configure(bg= background_color)
-
 # -----------
 # ROOT WINDOW HEADER
 # -----------
@@ -47,7 +48,6 @@ subtitle = tk.Label(
     font = "newspaper 15 italic"
 )
 subtitle.pack(side="bottom")  # Adds padding above and below the subtitle
-
 # -----------
 # ROOT WINDOW BODY
 # -----------
@@ -59,7 +59,9 @@ body = tk.Frame(
 )
 body.pack_propagate(False)  # Prevents the frame from resizing to fit its contents
 body.pack(side="bottom", fill="both", expand=True)  # Body frame is placed at the bottom of the window and fills the remaining space
+# -----------
 # SIDEBAR
+# ----------
 sidebar = tk.Frame(
     body,
     bg=background_color,
@@ -76,6 +78,9 @@ sidebar_title = tk.Label(
     font = "newspaper 15 bold"
 )
 sidebar_title.pack(pady=10)
+# ----------
+# SIDEBAR BUTTONS
+# ----------
 def show_daily():
     print("Daily Planner button clicked")
 daily = tk.Button(
@@ -113,7 +118,9 @@ main = tk.Frame(
 )
 main.pack_propagate(False)
 main.pack(side="right", fill="both", expand=True)
+# -----------
 # OVERVIEW (Amount of tasks, events, and notes)
+# ----------
 overview_frame = tk.Frame(
     main,
     bg=accent1_color,
@@ -132,13 +139,15 @@ overview_date = tk.Label(
 overview_date.pack(side = "top", pady=5, anchor="w", padx=5)
 overview_time = tk.Label(
     overview_frame,
-    text = date.today().strftime("%I:%M %p"),
+    text = datetime.now().strftime("%I:%M %p"),
     bg = accent1_color,
     fg = "gray1",
     font = "newspaper 15 bold"
 )
 overview_time.pack(side= "top", pady=5, anchor="e", padx=5)
+# -----------
 # SCHEDULE (Calendar, tasks, events, and notes)
+# -----------
 schedule_frame = tk.Frame(
     main,
     bg=main_color,
@@ -155,36 +164,70 @@ schedule_title = tk.Label(
     font = "newspaper 20 bold"
 )
 schedule_title.pack(pady=10)
-
+# -----------
+# ADD ACTIVITY FUNCTION
+# -----------
+activities = [] # List to store activities
+def add_activity(activity, start_time, end_time, category): # Function to add an activity to the list of activities
+    activity = {
+        "activity": activity,
+        "start_time": start_time,
+        "end_time": end_time,
+        "category": category
+}
+    activities.append(activity)
 # -----------
 # ADD ACTIVITY WINDOW
 # -----------
-def add_activity_window():
-    add_activity = tk.Toplevel(root)
-    add_activity.geometry("400x300")
-    add_activity.title("Add Activity")
-    acivity_label = tk.Label(
-        add_activity,
+def add_activity_window(): # Function to create a new window for adding an activity
+    activity_window = tk.Toplevel(root) # Creates a child window of the parent window (root)
+    activity_window.geometry("500x400") 
+    activity_window.title("Add Activity")
+    activity_label = tk.Label( # Label widget
+        activity_window,
         text = "Add Activity",
         font = "newspaper 20 bold"
     )
-    acivity_label.pack(pady=10)
+    activity_label.pack(pady=10) 
     activity_entry = tk.Entry(
-        add_activity,
+        activity_window,
         font = "newspaper 15"
     )
     activity_entry.pack(pady=10)
+    start_time_entry = tk.Entry(
+        activity_window,
+        font = "newspaper 15"
+    )
+    start_time_entry.pack(pady=10)
+    end_time_entry = tk.Entry(
+        activity_window,
+        font = "newspaper 15"
+    )
+    end_time_entry.pack(pady=10)
+    category_entry = tk.Entry(
+        activity_window,
+        font = "newspaper 15"
+    )
+    category_entry.pack(pady=10)
     def save_activity():
         activity = activity_entry.get()
-        print(f"Activity saved: {activity}")
-        add_activity.destroy()  # Close the add activity window after saving
+        start_time = start_time_entry.get()
+        end_time = end_time_entry.get()
+        category = category_entry.get()
+
+        add_activity(activity, start_time, end_time, category)
+        print(activities)
+        activity_window.destroy()  # Close the add activity window after saving
     save_button = tk.Button(
-        add_activity,
+        activity_window,
         text = "Save",
         font = "newspaper 15 bold",
         command = save_activity
     )
     save_button.pack(pady=10)
+# -----------
+# ADD ACTIVITY BUTTON
+# -----------
 add_activity_button = tk.Button(
     schedule_frame,
     text = "+ Add Activity",
@@ -194,8 +237,5 @@ add_activity_button = tk.Button(
     command = add_activity_window
 )
 add_activity_button.pack(side = "top", anchor="e", pady=5)
-
-
-
 
 root.mainloop()

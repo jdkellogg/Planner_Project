@@ -181,11 +181,10 @@ timeline = tk.Canvas(
     schedule_frame,
     bg = accent1_color,
     width = 700,
-    height = 1140,
+    height = 1440,
     borderwidth = 0,
     highlightthickness = 0
 )
-timeline.pack(side = "top", fill = "both", expand = True)
 # Scrollbar
 scrollbar = tk.Scrollbar(
     schedule_frame,
@@ -194,8 +193,8 @@ scrollbar = tk.Scrollbar(
 )
 scrollbar.pack(side = "right", fill = "y")
 timeline.pack(side = "left", fill = "both", expand = True)
-timeline.configure(yscrollcommand = scrollbar.set, scrollregion = (0, 0, 700,1140))
-for minute in range(0, 1141, 15):
+timeline.configure(yscrollcommand = scrollbar.set, scrollregion = (0, 0, 700,1440))
+for minute in range(0, 1441, 15):
     y_position = minute
     timeline.create_line(
         60, y_position,
@@ -215,6 +214,32 @@ def add_activity(activity, start_time, end_time, category): # Function to add an
         "category": category
 }
     activities.append(activity)
+def draw_activites(): # draws activity to the timeline
+    timeline.delete("activity") # delete all previous activities
+    for activity in activities:
+        start = time_to_minutes(activity["start_time"]) # convert start time to minutes
+        end = time_to_minutes(activity["end_time"]) # convert end time to minutes
+        timeline.create_rectangle(
+            60, start,
+            700, end,
+            fill = accent3_color,
+            tags = "activity"
+        )
+
+        timeline.create_text(
+            65, start + 10,
+            text = activity["activity"],
+            anchor = "nw",
+            fill = "white",
+            font = (default_font, 15, "bold"),
+            tags = "activity"
+        )
+
+def time_to_minutes(time_string): # function to convert time string to minutes instead of using the datetime module
+    time_object = datetime.strptime(time_string, "%I:%M %p") # convert time string to datetime object
+    minutes = time_object.hour * 60 + time_object.minute # convert hours to minutes and add to minutes
+    return minutes # return total minutes
+
 # -----------
 # ADD ACTIVITY WINDOW
 # -----------
@@ -255,6 +280,7 @@ def add_activity_window(): # Function to create a new window for adding an activ
         category = category_entry.get()
 
         add_activity(activity, start_time, end_time, category)
+        draw_activites()  # Draw the activities on the timeline
         print(activities)
         activity_window.destroy()  # Close the add activity window after saving
     save_button = tk.Button(

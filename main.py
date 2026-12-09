@@ -7,16 +7,25 @@ from datetime import datetime
 # ------------
 # COLOR VARIABLES
 # ------------
-background_color = "#F7F3EC" # Warm white
-main_color = "#FFFFFF" # White workspace"
-accent1_color = "#E6D9F2" # Soft lavender
-accent2_color = "#C4AED8" # Muted purple
-accent3_color = "#9275AD" # Mauve
-text_color = "#45364F" # Deep grayish purple
+background_color = "#F7F3EC"  # Warm ivory
+main_color = "#FFFFFF"        # Clean white
+accent1_color = "#E6D9F2"     # Soft lavender
+accent2_color = "#C4AED8"     # Dusty lavender
+accent3_color = "#9275AD"     # Mauve purple
+text_color = "#45364F"        # Deep plum
+pink_accent = "#E9B8CE"       # Dusty pink
+line_color = "#E9E1ED"        # Subtle grid lines
+# ------------
+# FONT VARIABLES
+# ------------
+heading_font = ("Georgia", 24, "bold")
+subheading_font = ("Georgia", 16, "bold")
+body_font = ("Arial", 11)
+small_font = ("Arial", 9)
+button_font = ("Arial", 10, "bold")
 # -----------
 # OTHER VARIABLES
 # -----------
-default_font = ("Georgia")
 current_date = date.today()
 current_time = datetime.now()
 # -----------
@@ -39,10 +48,10 @@ header.pack(side="top", fill="x") # Header frame is placed at the top of the win
 # TITLE
 title = tk.Label(
     header,
-    text = "personal planner",
+    text = "daydream",
     bg = background_color,
     fg = text_color,
-    font = (default_font, 32, "bold")
+    font = ("Georgia", 32, "bold")
 )
 title.pack(pady=10)  # Adds padding above and below the title
 # SUBTITLE
@@ -51,7 +60,7 @@ subtitle = tk.Label(
     text = "a little space to organize your life",
     bg = background_color,
     fg = accent3_color,
-    font = (default_font, 15, "italic")
+    font = ("Georgia", 12, "italic")
 )
 subtitle.pack(side="bottom")  # Adds padding above and below the subtitle
 # -----------
@@ -75,13 +84,13 @@ sidebar = tk.Frame(
     height=570
 )
 sidebar.pack_propagate(False)
-sidebar.pack(side="left", fill="both", expand=True)
+sidebar.pack(side="left", fill="y")
 sidebar_title = tk.Label(
     sidebar,
     text = "Y O U R  P L A N S",
     bg = accent1_color,
     fg = "white",
-    font = (default_font, 15, "bold")
+    font = (subheading_font)
 )
 sidebar_title.pack(pady=10)
 # ----------
@@ -94,7 +103,7 @@ daily = tk.Button(
     text = "~ Daily Planner",
     bg = accent1_color,
     fg = text_color,
-    font = (default_font, 15, "bold"),
+    font = (button_font),
     relief = "flat",
     activebackground = accent2_color,
     activeforeground = text_color,
@@ -105,7 +114,7 @@ tasks = tk.Button(
     sidebar,
     text = "~ Tasks",
     fg = text_color,
-    font = (default_font, 15, "bold"),
+    font = (button_font),
     relief = "flat",
     activebackground = accent2_color,
     activeforeground = text_color
@@ -115,7 +124,7 @@ goals = tk.Button(
     sidebar,
     text = "~ Goals",
     fg = text_color,
-    font = (default_font, 15, "bold"),
+    font = (button_font),
     relief = "flat",
     activebackground = accent2_color,
     activeforeground = text_color
@@ -146,7 +155,7 @@ overview_date = tk.Label(
     text = date.today().strftime("%A, %B %d, %Y"),
     bg = accent1_color,
     fg = "gray1",
-    font = (default_font, 20, "bold")
+    font = (subheading_font)
 )
 overview_date.pack(side = "top", pady=5, anchor="w", padx=5)
 overview_time = tk.Label(
@@ -154,54 +163,150 @@ overview_time = tk.Label(
     text = datetime.now().strftime("%I:%M %p"),
     bg = accent1_color,
     fg = "gray1",
-    font = (default_font, 15, "bold")
+    font = (subheading_font)
 )
 overview_time.pack(side= "top", pady=5, anchor="e", padx=5)
 # -----------
-# SCHEDULE (Calendar, tasks, events, and notes)
+# SCHEDULE
 # -----------
 schedule_frame = tk.Frame(
     main,
     bg=main_color,
     width=700,
-    height=500
+    height=485
 )
 schedule_frame.pack_propagate(False)
-schedule_frame.pack(pady=5)
+schedule_frame.pack(
+    fill="both",
+    expand=True,
+    padx=5,
+    pady=5
+)
+# SCHEDULE TITLE
 schedule_title = tk.Label(
     schedule_frame,
-    text = "S C H E D U L E",
-    bg = accent1_color,
-    fg = "gray1",
-    font = (default_font, 20, "bold")
+    text="Today's schedule",
+    bg=main_color,
+    fg=text_color,
+    font=subheading_font
 )
-schedule_title.pack(pady=10)
-# Scrollable timeline canvas
+schedule_title.grid(
+    row=0,
+    column=0,
+    sticky="w",
+    padx=15,
+    pady=12
+)
+# TIMELINE CANVAS
 timeline = tk.Canvas(
     schedule_frame,
-    bg = accent1_color,
-    width = 700,
-    height = 1440,
-    borderwidth = 0,
-    highlightthickness = 0
+    bg=main_color,
+    width=700,
+    height=420,
+    borderwidth=0,
+    highlightthickness=0,
+    scrollregion=(0, 0, 700, 1440)
 )
-# Scrollbar
+timeline.grid(
+    row=1,
+    column=0,
+    sticky="nsew"
+)
+# SCROLLBAR
 scrollbar = tk.Scrollbar(
     schedule_frame,
-    orient = "vertical",
-    command = timeline.yview
+    orient="vertical",
+    command=timeline.yview
 )
-scrollbar.pack(side = "right", fill = "y")
-timeline.pack(side = "left", fill = "both", expand = True)
-timeline.configure(yscrollcommand = scrollbar.set, scrollregion = (0, 0, 700,1440))
+scrollbar.grid(
+    row=1,
+    column=1,
+    sticky="ns"
+)
+timeline.configure(yscrollcommand=scrollbar.set)
+# GRID CONFIGURATION
+schedule_frame.grid_columnconfigure(0, weight=1)
+schedule_frame.grid_rowconfigure(1, weight=1)
+# DRAW TIMELINE
 for minute in range(0, 1441, 15):
-    y_position = minute
     timeline.create_line(
-        60, y_position,
-        700, y_position,
-        fill = accent2_color,
-        width = 1
+        60,
+        minute,
+        700,
+        minute,
+        fill=line_color,
+        width=1
     )
+# -----------
+# ADD ACTIVITY WINDOW
+# -----------
+def add_activity_window(): # Function to create a new window for adding an activity
+    activity_window = tk.Toplevel(root) # Creates a child window of the parent window (root)
+    activity_window.geometry("500x400") 
+    activity_window.title("Add Activity")
+    activity_label = tk.Label( # Label widget
+        activity_window,
+        text = "Add Activity",
+        font = (heading_font)
+    )
+    activity_label.pack(pady=10) 
+    activity_entry = tk.Entry(
+        activity_window,
+        font = (subheading_font)
+    )
+    activity_entry.pack(pady=10)
+    start_time_entry = tk.Entry(
+        activity_window,
+        font = (subheading_font)
+    )
+    start_time_entry.pack(pady=10)
+    end_time_entry = tk.Entry(
+        activity_window,
+        font = (subheading_font)
+    )
+    end_time_entry.pack(pady=10)
+    category_entry = tk.Entry(
+        activity_window,
+        font = (subheading_font)
+    )
+    category_entry.pack(pady=10)
+    def save_activity():
+        activity = activity_entry.get()
+        start_time = start_time_entry.get()
+        end_time = end_time_entry.get()
+        category = category_entry.get()
+
+        add_activity(activity, start_time, end_time, category)
+        draw_activites()  # Draw the activities on the timeline
+        print(activities)
+        activity_window.destroy()  # Close the add activity window after saving
+    save_button = tk.Button(
+        activity_window,
+        text = "Save",
+        font = (button_font),
+        command = save_activity
+    )
+    save_button.pack(pady=10)
+
+# -----------
+# ADD ACTIVITY BUTTON
+# -----------
+add_activity_button = tk.Button(
+    schedule_frame,
+    text = "+ Add Activity",
+    bg = accent3_color,
+    fg = text_color,
+    activebackground = main_color,
+    activeforeground = main_color,
+    font = (button_font),
+    relief = "flat",
+    bd = 0,
+    highlightthickness = 0,
+    padx = 15,
+    pady = 7,
+    command = add_activity_window
+)
+add_activity_button.grid(row=0, column=0, sticky="e", padx=15, pady=12)
 # -----------
 # ADD ACTIVITY FUNCTION
 # -----------
@@ -231,7 +336,7 @@ def draw_activites(): # draws activity to the timeline
             text = activity["activity"],
             anchor = "nw",
             fill = "white",
-            font = (default_font, 15, "bold"),
+            font = (subheading_font),
             tags = "activity"
         )
 
@@ -240,74 +345,5 @@ def time_to_minutes(time_string): # function to convert time string to minutes i
     minutes = time_object.hour * 60 + time_object.minute # convert hours to minutes and add to minutes
     return minutes # return total minutes
 
-# -----------
-# ADD ACTIVITY WINDOW
-# -----------
-def add_activity_window(): # Function to create a new window for adding an activity
-    activity_window = tk.Toplevel(root) # Creates a child window of the parent window (root)
-    activity_window.geometry("500x400") 
-    activity_window.title("Add Activity")
-    activity_label = tk.Label( # Label widget
-        activity_window,
-        text = "Add Activity",
-        font = (default_font, 20, "bold")
-    )
-    activity_label.pack(pady=10) 
-    activity_entry = tk.Entry(
-        activity_window,
-        font = (default_font, 15)
-    )
-    activity_entry.pack(pady=10)
-    start_time_entry = tk.Entry(
-        activity_window,
-        font = (default_font, 15)
-    )
-    start_time_entry.pack(pady=10)
-    end_time_entry = tk.Entry(
-        activity_window,
-        font = (default_font, 15)
-    )
-    end_time_entry.pack(pady=10)
-    category_entry = tk.Entry(
-        activity_window,
-        font = (default_font, 15)
-    )
-    category_entry.pack(pady=10)
-    def save_activity():
-        activity = activity_entry.get()
-        start_time = start_time_entry.get()
-        end_time = end_time_entry.get()
-        category = category_entry.get()
-
-        add_activity(activity, start_time, end_time, category)
-        draw_activites()  # Draw the activities on the timeline
-        print(activities)
-        activity_window.destroy()  # Close the add activity window after saving
-    save_button = tk.Button(
-        activity_window,
-        text = "Save",
-        font = (default_font, 15, "bold"),
-        command = save_activity
-    )
-    save_button.pack(pady=10)
-# -----------
-# ADD ACTIVITY BUTTON
-# -----------
-add_activity_button = tk.Button(
-    schedule_frame,
-    text = "+ Add Activity",
-    bg = accent3_color,
-    fg = text_color,
-    activebackground = main_color,
-    activeforeground = main_color,
-    font = (default_font, 15, "bold"),
-    relief = "flat",
-    bd = 0,
-    highlightthickness = 0,
-    padx = 10,
-    pady = 5,
-    command = add_activity_window
-)
-add_activity_button.pack(side = "top", anchor="e", padx=25, pady=5)
 
 root.mainloop()

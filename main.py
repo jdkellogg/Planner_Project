@@ -140,32 +140,32 @@ main = tk.Frame(
 main.pack_propagate(False)
 main.pack(side="right", fill="both", expand=True)
 # -----------
-# OVERVIEW (Amount of tasks, events, and notes)
-# ----------
+# OVERVIEW
+# -----------
 overview_frame = tk.Frame(
     main,
-    bg=accent1_color,
+    bg=background_color,
     width=725,
-    height=70
+    height=65
 )
 overview_frame.pack_propagate(False)
-overview_frame.pack(pady=5)
+overview_frame.pack(pady=5, fill="x")
 overview_date = tk.Label(
     overview_frame,
-    text = date.today().strftime("%A, %B %d, %Y"),
-    bg = accent1_color,
-    fg = "gray1",
-    font = (subheading_font)
+    text=date.today().strftime("%A, %B %d, %Y"),
+    bg=background_color,
+    fg=text_color,
+    font=subheading_font
 )
-overview_date.pack(side = "top", pady=5, anchor="w", padx=5)
+overview_date.pack(side="left", padx=15)
 overview_time = tk.Label(
     overview_frame,
-    text = datetime.now().strftime("%I:%M %p"),
-    bg = accent1_color,
-    fg = "gray1",
-    font = (subheading_font)
+    text=datetime.now().strftime("%I:%M %p"),
+    bg=background_color,
+    fg=accent3_color,
+    font=body_font
 )
-overview_time.pack(side= "top", pady=5, anchor="e", padx=5)
+overview_time.pack(side="right", padx=15)
 # -----------
 # SCHEDULE
 # -----------
@@ -227,16 +227,37 @@ timeline.configure(yscrollcommand=scrollbar.set)
 # GRID CONFIGURATION
 schedule_frame.grid_columnconfigure(0, weight=1)
 schedule_frame.grid_rowconfigure(1, weight=1)
-# DRAW TIMELINE
-for minute in range(0, 1441, 15):
+# -----------
+# DRAW TIMELINE AND TIME LABELS
+# -----------
+for minute in range(0, 1440, 15):
+    # Determine whether this is a full hour
+    is_hour = minute % 60 == 0
+    # Draw timeline line
     timeline.create_line(
         60,
         minute,
         700,
         minute,
-        fill=line_color,
-        width=1
+        fill=accent2_color if is_hour else line_color,
+        width=2 if is_hour else 1
     )
+    # Add timestamp every hour
+    if is_hour:
+        hour = minute // 60
+
+        time_label = datetime(
+            2000, 1, 1, hour
+        ).strftime("%I %p").lstrip("0")
+
+        timeline.create_text(
+            8,
+            minute + 3,
+            text=time_label,
+            anchor="nw",
+            fill=text_color,
+            font=small_font
+        )
 # -----------
 # ADD ACTIVITY WINDOW
 # -----------

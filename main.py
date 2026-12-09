@@ -1,8 +1,10 @@
+import customtkinter as ctk
 import tkinter as tk
 from tkinter import *
 
 from datetime import date
 from datetime import datetime
+
 # ------------
 # COLOR VARIABLES
 # ------------
@@ -14,6 +16,7 @@ accent3_color = "#9275AD"     # Mauve purple
 text_color = "#45364F"        # Deep plum
 pink_accent = "#E9B8CE"       # Dusty pink
 line_color = "#E9E1ED"        # Subtle grid lines
+
 # ------------
 # FONT VARIABLES
 # ------------
@@ -23,22 +26,25 @@ section_font = ("Georgia", 14, "bold")
 body_font = ("Arial", 11)
 small_font = ("Arial", 9)
 button_font = ("Arial", 10)
+
 # -----------
 # OTHER VARIABLES
 # -----------
 current_date = date.today()
 current_time = datetime.now()
+
 # -----------
 # ROOT WINDOW
 # -----------
 root = tk.Tk()
 root.geometry("1000x650")
 root.configure(bg= background_color)
+
 # -----------
 # ROOT WINDOW HEADER
 # -----------
 header = tk.Frame(
-    root,
+    root, # parent widget for frame
     bg= background_color,
     width=900,
     height=100
@@ -53,7 +59,7 @@ title = tk.Label(
     fg = text_color,
     font = heading_font
 )
-title.pack(anchor = "w", padx=25, pady=(10,0))  # Adds padding above and below the title
+title.pack(anchor="w", padx=25, pady=(10,0))  # Anchors title to the west and adds padding
 # SUBTITLE
 subtitle = tk.Label(
     header,
@@ -83,8 +89,8 @@ sidebar = tk.Frame(
     width=150,
     height=570
 )
-sidebar.pack_propagate(False)
-sidebar.pack(side="left", fill="y")
+sidebar.pack_propagate(False) # Prevents the frame from resizing to fit contents
+sidebar.pack(side="left", fill="y") # Sidebar packed to the left and fills length of frame
 sidebar_title = tk.Label(
     sidebar,
     text = "Organize",
@@ -92,20 +98,20 @@ sidebar_title = tk.Label(
     fg = "white",
     font = (section_font)
 )
-sidebar_title.pack(pady=10)
+sidebar_title.pack(pady=10) # Adds padding around sidebar title
 # -----------
 # SCREEN NAVIGATION
 # -----------
-def show_tasks():
-    schedule_frame.pack_forget()
+def show_tasks(): # Function to define command to open tasks screen
+    schedule_frame.pack_forget() # Remove from main widget packing order
     task_frame.pack(
         fill="both",
         expand=True,
         padx=5,
         pady=5
     )
-def show_daily():
-    task_frame.pack_forget()
+def show_daily(): # Function to define command to reopen daily planner screen
+    task_frame.pack_forget() # Remove task screen packing order and replace daily planner stack
     schedule_frame.pack(
         fill="both",
         expand=True,
@@ -182,7 +188,7 @@ overview_frame.pack_propagate(False)
 overview_frame.pack(pady=5, fill="x")
 overview_date = tk.Label(
     overview_frame,
-    text=date.today().strftime("%A, %B %d, %Y"),
+    text=date.today().strftime("%a, %B %d, %Y"),
     bg=background_color,
     fg=text_color,
     font=subheading_font

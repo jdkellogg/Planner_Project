@@ -17,11 +17,12 @@ line_color = "#E9E1ED"        # Subtle grid lines
 # ------------
 # FONT VARIABLES
 # ------------
-heading_font = ("Georgia", 24, "bold")
-subheading_font = ("Georgia", 16, "bold")
+heading_font = ("Georgia", 30, "bold")
+subheading_font = ("Georgia", 18, "bold")
+section_font = ("Georgia", 14, "bold")
 body_font = ("Arial", 11)
 small_font = ("Arial", 9)
-button_font = ("Arial", 10, "bold")
+button_font = ("Arial", 10)
 # -----------
 # OTHER VARIABLES
 # -----------
@@ -40,28 +41,28 @@ header = tk.Frame(
     root,
     bg= background_color,
     width=900,
-    height=80
+    height=100
 )
 header.grid_propagate(False)  # Prevents the frame from resizing to fit its contents
 header.pack(side="top", fill="x") # Header frame is placed at the top of the window and fills the width
 # TITLE
 title = tk.Label(
     header,
-    text = "daydream",
+    text = "personal planner",
     bg = background_color,
     fg = text_color,
-    font = ("Georgia", 32, "bold")
+    font = heading_font
 )
-title.pack(pady=10)  # Adds padding above and below the title
+title.pack(anchor = "w", padx=25, pady=(10,0))  # Adds padding above and below the title
 # SUBTITLE
 subtitle = tk.Label(
     header,
     text = "a little space to organize your life",
     bg = background_color,
     fg = accent3_color,
-    font = ("Georgia", 12, "italic")
+    font = ("Georgia", 11, "italic")
 )
-subtitle.pack(side="bottom")  # Adds padding above and below the subtitle
+subtitle.pack(anchor="w", padx=28, pady=(0,10))  # Adds padding above and below the subtitle
 # -----------
 # ROOT WINDOW BODY
 # -----------
@@ -86,50 +87,79 @@ sidebar.pack_propagate(False)
 sidebar.pack(side="left", fill="y")
 sidebar_title = tk.Label(
     sidebar,
-    text = "Y O U R  P L A N S",
+    text = "Organize",
     bg = accent1_color,
     fg = "white",
-    font = (subheading_font)
+    font = (section_font)
 )
 sidebar_title.pack(pady=10)
+# -----------
+# SCREEN NAVIGATION
+# -----------
+def show_tasks():
+    schedule_frame.pack_forget()
+    task_frame.pack(
+        fill="both",
+        expand=True,
+        padx=5,
+        pady=5
+    )
+def show_daily():
+    task_frame.pack_forget()
+    schedule_frame.pack(
+        fill="both",
+        expand=True,
+        padx=5,
+        pady=5
+    )
 # ----------
 # SIDEBAR BUTTONS
-# ----------
-def show_daily():
-    print("Daily Planner button clicked")
+# ----------    
 daily = tk.Button(
     sidebar,
-    text = "~ Daily Planner",
+    text = "☀ Daily Planner ",
     bg = accent1_color,
     fg = text_color,
-    font = (button_font),
+    font = button_font,
     relief = "flat",
+    bd = 0,
     activebackground = accent2_color,
     activeforeground = text_color,
+    padx=12,
+    pady=8,
+    width=15,
     command = show_daily
 )
-daily.pack(pady=5, anchor="w", padx=5)
+daily.pack(pady=5, padx=12, fill="x")
 tasks = tk.Button(
     sidebar,
-    text = "~ Tasks",
+    text = "✓ Tasks ",
     fg = text_color,
-    font = (button_font),
+    font = button_font,
     relief = "flat",
+    bd=0,
     activebackground = accent2_color,
-    activeforeground = text_color
+    activeforeground = text_color,
+    padx=12,
+    pady=8,
+    width=15,
     command = show_tasks
 )
-tasks.pack(pady=5, anchor="w", padx=5)
+tasks.pack(pady=5, padx=12, fill="x")
 goals = tk.Button(
     sidebar,
-    text = "~ Goals",
+    text = "⊙ Goals",
     fg = text_color,
-    font = (button_font),
+    font = button_font,
     relief = "flat",
+    bd=0,
     activebackground = accent2_color,
-    activeforeground = text_color
+    activeforeground = text_color,
+    padx=12,
+    pady=8,
+    width=15
 )
-goals.pack(pady=5, anchor="w", padx=5)
+goals.pack(pady=5, padx=12, fill="x")
 # MAIN
 main = tk.Frame(
     body,
@@ -426,10 +456,103 @@ task_listbox = tk.Listbox(
     fg=text_color,
     selectbackground=accent2_color,
     selectforeground=text_color,
-    relief="flat"
+    relief="flat",
     width=50,
     height=15
 )
 task_listbox.pack(fill="both", expand=True, padx=20, pady=10)
 # ADD TASK FUNCTION
+task_items = []
+
+def add_task():
+    task = task_entry.get().strip()
+
+    if task:
+        task_items.append({
+            "name": task,
+            "completed": False
+        })
+
+        refresh_tasks()
+        task_entry.delete(0, tk.END)
+
+# REFRESH TASK LIST
+def refresh_tasks():
+    task_listbox.delete(0, tk.END)
+
+    for task in task_items:
+        if task["completed"]:
+            display = "✓ " + task["name"]
+        else:
+            display = "○ " + task["name"]
+
+        task_listbox.insert(tk.END, display)
+# MARK TASK COMPLETE
+def complete_task():
+
+    selected = task_listbox.curselection()
+
+    if selected:
+
+        index = selected[0]
+
+        task_items[index]["completed"] = not task_items[index]["completed"]
+
+        refresh_tasks()
+
+
+# DELETE TASK
+def delete_task():
+
+    selected = task_listbox.curselection()
+
+    if selected:
+
+        index = selected[0]
+
+        task_items.pop(index)
+
+        refresh_tasks()
+
+
+# TASK BUTTONS
+task_buttons = tk.Frame(
+    task_frame,
+    bg=main_color
+)
+task_buttons.pack(anchor="w", padx=20, pady=10)
+
+add_task_button = tk.Button(
+    task_buttons,
+    text="+ Add Task",
+    bg=accent3_color,
+    fg="white",
+    font=button_font,
+    relief="flat",
+    command=add_task
+)
+add_task_button.pack(side="left", padx=5)
+
+complete_button = tk.Button(
+    task_buttons,
+    text="Complete / Undo",
+    bg=accent1_color,
+    fg=text_color,
+    font=button_font,
+    relief="flat",
+    command=complete_task
+)
+complete_button.pack(side="left", padx=5)
+
+delete_button = tk.Button(
+    task_buttons,
+    text="Delete",
+    bg=pink_accent,
+    fg=text_color,
+    font=button_font,
+    relief="flat",
+    command=delete_task
+)
+delete_button.pack(side="left", padx=5)
+
 root.mainloop()

@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import *
-from tkinter import ttk
 
 from datetime import date
 from datetime import datetime
@@ -118,6 +117,7 @@ tasks = tk.Button(
     relief = "flat",
     activebackground = accent2_color,
     activeforeground = text_color
+    command = show_tasks
 )
 tasks.pack(pady=5, anchor="w", padx=5)
 goals = tk.Button(
@@ -224,6 +224,7 @@ scrollbar.grid(
     sticky="ns"
 )
 timeline.configure(yscrollcommand=scrollbar.set)
+root.after(100, lambda: timeline.yview_moveto(7 / 24))
 # GRID CONFIGURATION
 schedule_frame.grid_columnconfigure(0, weight=1)
 schedule_frame.grid_rowconfigure(1, weight=1)
@@ -298,7 +299,7 @@ def add_activity_window(): # Function to create a new window for adding an activ
         category = category_entry.get()
 
         add_activity(activity, start_time, end_time, category)
-        draw_activites()  # Draw the activities on the timeline
+        draw_activities()  # Draw the activities on the timeline
         print(activities)
         activity_window.destroy()  # Close the add activity window after saving
     save_button = tk.Button(
@@ -340,31 +341,95 @@ def add_activity(activity, start_time, end_time, category): # Function to add an
         "category": category
 }
     activities.append(activity)
-def draw_activites(): # draws activity to the timeline
-    timeline.delete("activity") # delete all previous activities
+def draw_activities():
+
+    # Remove previously drawn activity blocks
+    timeline.delete("activity")
+
+    today = date.today().isoformat()
+
     for activity in activities:
-        start = time_to_minutes(activity["start_time"]) # convert start time to minutes
-        end = time_to_minutes(activity["end_time"]) # convert end time to minutes
+
+        # Only show activities scheduled for today
+        if activity.get("date", today) != today:
+            continue
+
+        start = time_to_minutes(activity["start_time"])
+        end = time_to_minutes(activity["end_time"])
+
+        # Draw activity block
         timeline.create_rectangle(
-            60, start,
-            700, end,
-            fill = accent3_color,
-            tags = "activity"
+            75, start,
+            680, end,
+            fill=accent3_color,
+            outline=accent2_color,
+            tags="activity"
         )
 
+        # Draw activity name
         timeline.create_text(
-            65, start + 10,
-            text = activity["activity"],
-            anchor = "nw",
-            fill = "white",
-            font = (subheading_font),
-            tags = "activity"
+            85,
+            start + 8,
+            text=activity["activity"],
+            anchor="nw",
+            fill="white",
+            font=body_font,
+            tags="activity"
         )
 
+        # Draw activity time
+        timeline.create_text(
+            85,
+            start + 27,
+            text=f'{activity["start_time"]} - {activity["end_time"]}',
+            anchor="nw",
+            fill="white",
+            font=small_font,
+            tags="activity"
+        )
 def time_to_minutes(time_string): # function to convert time string to minutes instead of using the datetime module
     time_object = datetime.strptime(time_string, "%I:%M %p") # convert time string to datetime object
     minutes = time_object.hour * 60 + time_object.minute # convert hours to minutes and add to minutes
     return minutes # return total minutes
 
-
+# ----------
+# TASK SCREEN
+# ----------
+task_frame = tk.Frame(
+    main,
+    bg=main_color,
+    width=700,
+    height=485
+)
+task_frame.pack_propagate(False)
+# TASK SCREEN TITLE
+task_title = tk.Label(
+    task_frame,
+    text="My Tasks",
+    bg=main_color,
+    fg=text_color,
+    font=subheading_font
+)
+task_title.pack(anchor="w", padx=20, pady=15)
+# TASK INPUT
+task_entry = tk.Entry(
+    task_frame,
+    font=subheading_font,
+    width=50
+)
+task_entry.pack(pady=10, padx=20, anchor="w")
+# TASK LIST
+task_listbox = tk.Listbox(
+    task_frame,
+    font=body_font,
+    bg=background_color,
+    fg=text_color,
+    selectbackground=accent2_color,
+    selectforeground=text_color,
+    relief="flat"
+    width=50,
+    height=15
+)
+task_listbox.pack(fill="both", expand=True, padx=20, pady=10)
+# ADD TASK FUNCTION
 root.mainloop()
